@@ -122,36 +122,50 @@ function Banner(props) {
 function TagsGroupBar() {
   let groupIcons = siteConfig('HEO_GROUP_ICONS', null, CONFIG)
   if (groupIcons) {
+    // 随机排序函数
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1))
+        ;[array[i], array[j]] = [array[j], array[i]]
+      }
+      return array
+    }
+    
+    // 随机排序图标数组
+    groupIcons = shuffleArray(groupIcons)
+    // 复制数组以实现无缝滚动
     groupIcons = groupIcons.concat(groupIcons)
   }
   return (
     <div className='tags-group-all flex -rotate-[30deg] h-full'>
-      <div className='tags-group-wrapper flex flex-nowrap absolute top-16'>
+      <div className='tags-group-wrapper flex flex-nowrap absolute top-16 animate-scroll'>
         {groupIcons?.map((g, index) => {
           return (
-            <div key={index} className='tags-group-icon-pair ml-6 select-none'>
+            <div key={index} className='tags-group-icon-pair ml-8 select-none'>
               <div
-                style={{ background: g.color_1 }}
-                className={
-                  'tags-group-icon w-28 h-28 rounded-3xl flex items-center justify-center text-white text-lg font-bold shadow-md'
-                }>
-                <LazyImage
-                  priority={true}
-                  src={g.img_1}
-                  title={g.title_1}
-                  className='w-2/3 hidden xl:block'
-                />
-              </div>
+                  style={{ background: '#f0f0f0' }}
+                  className={
+                    'tags-group-icon w-32 h-44 rounded-lg flex items-center justify-center shadow-lg transform transition-transform duration-300 hover:scale-105'
+                  }>
+                 <img
+                    src={g.img_1}
+                    alt={g.title_1}
+                    title={g.title_1}
+                    loading="eager"  // 立即加载，不等待视口
+                    className='w-full h-full object-cover rounded-lg hidden xl:block'
+                  />
+                </div>
               <div
-                style={{ background: g.color_2 }}
+                style={{ background: '#f0f0f0' }}
                 className={
-                  'tags-group-icon  mt-5 w-28 h-28 rounded-3xl flex items-center justify-center text-white text-lg font-bold shadow-md'
+                  'tags-group-icon  mt-8 w-32 h-44 rounded-lg flex items-center justify-center shadow-lg transform transition-transform duration-300 hover:scale-105'
                 }>
-                <LazyImage
-                  priority={true}
+               <img
                   src={g.img_2}
+                  alt={g.title_2}
                   title={g.title_2}
-                  className='w-2/3 hidden xl:block'
+                  loading="eager"  // 立即加载，不等待视口
+                  className='w-full h-full object-cover rounded-lg hidden xl:block'
                 />
               </div>
             </div>
@@ -404,9 +418,9 @@ function TodayCard({ cRef, siteInfo }) {
 
         {/* 封面图 */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+      <img
           src={siteInfo?.pageCover}
-          id='today-card-cover'
+          id="today-card-cover"
           className={`${
             isCoverUp ? '' : ' pointer-events-none'
           } hover:scale-110 duration-1000 object-cover cursor-pointer today-card-cover absolute w-full h-full top-0`}
@@ -415,5 +429,4 @@ function TodayCard({ cRef, siteInfo }) {
     </div>
   )
 }
-
 export default Hero
