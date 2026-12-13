@@ -177,7 +177,7 @@ const NotionPage = ({ post, className }) => {
       ref={articleRef}
       className={`mx-auto overflow-hidden ${className || ''}`}>
       <NotionRenderer
-        recordMap={post?.blockMap}
+        recordMap={flattenQuoteCallout(post?.blockMap)}
         mapPageUrl={mapPageUrl}
         mapImageUrl={mapImgUrl}
         components={{
@@ -198,6 +198,36 @@ const NotionPage = ({ post, className }) => {
       {hasCodeBlock(post?.blockMap) && <PrismMac />}
     </div>
   )
+}
+
+
+// react-notion-x drops children of quote/callout blocks that have no title,
+// losing whole paragraphs. Promote those children in place before rendering.
+const flattenQuoteCallout = blockMap => {
+  if (!blockMap?.block) return blockMap
+  const blocks = { ...blockMap.block }
+  let changed = false
+  const expand = ids => {
+    const out = []
+    for (const id of ids || []) {
+      const val = blocks[id]?.value || blocks[id]
+      if (val && (val.type === 'quote' || val.type === 'callout') && !val.properties?.title && val.content?.length) {
+        changed = true
+        out.push(...expand(val.content))
+      } else out.push(id)
+    }
+    return out
+  }
+  for (const [id, entry] of Object.entries(blocks)) {
+    const val = entry?.value || entry
+    if (val?.content?.length) {
+      const expanded = expand(val.content)
+      if (expanded.join() !== val.content.join()) {
+        blocks[id] = entry?.value ? { ...entry, value: { ...val, content: expanded } } : { ...val, content: expanded }
+      }
+    }
+  }
+  return changed ? { ...blockMap, block: blocks } : blockMap
 }
 
 const hasCodeBlock = blockMap => {
