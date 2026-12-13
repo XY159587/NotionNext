@@ -224,6 +224,13 @@ const flattenQuoteCallout = blockMap => {
       const expanded = expand(val.content)
       if (expanded.join() !== val.content.join()) {
         blocks[id] = entry?.value ? { ...entry, value: { ...val, content: expanded } } : { ...val, content: expanded }
+        for (const childId of expanded) {
+          const child = blocks[childId]
+          const childVal = child?.value || child
+          if (childVal && childVal.parent_id !== id) {
+            blocks[childId] = child?.value ? { ...child, value: { ...childVal, parent_id: id } } : { ...childVal, parent_id: id }
+          }
+        }
       }
     }
   }
